@@ -1,12 +1,22 @@
 # PrivateLocation
 
-### 基于Paillier同态加密实现的经纬度坐标的转换、加密、以及距离计算
+[简体中文](README.zh-CN.md)
 
-- 默认使用国标的经纬度标准（火星坐标）
-- 表示算法：使用坐标系映射，将经纬度转换为xyz空间坐标系
-- 加密算法：预计算坐标平方后加密（预处理减少距离计算时间）
-- 距离算法：在空间坐标系中计算
-  - 避免的椭球上长度计算的sin和cos等操作（Paillier同态加密不支持/速度慢）
-  - 大部分计算在本地完成，同时使用预计算加快速度
-  - 计算简单，误差较低
+Python research prototype for coordinate encoding and encrypted spatial computations with threshold Paillier. It explores how to check distance and region membership for location data represented as ciphertext.
 
+## Approach
+
+The [location module](PriTrace/location/) converts longitude, latitude, and altitude into three-dimensional Cartesian coordinates and precomputes squared coordinate terms before encryption. The [encryption module](PriTrace/encryption/) implements Paillier and fixed-point encoding. The [secure computation module](PriTrace/secomp/secureprotol.py) implements operations including squared distance and a region-membership check.
+
+## Run the demo
+
+Use Python 3, preferably in a virtual environment. From the repository root:
+
+```sh
+python -m pip install numpy matplotlib geopy
+python PriTrace/main.py
+```
+
+The demo creates keys locally and evaluates four hard-coded examples combining inside/outside positions and overlapping/disjoint time windows. It prints the checks to the console. The script uses both key shares in one process and a 256-bit demo key, so its setup is for local experiments.
+
+[PrivateTrace Java](https://github.com/liukanshan1/PrivateTrace-Core) and [PrivateTrace C++](https://github.com/liukanshan1/PrivateTrace-CoreCPP) explore encrypted comparisons over complete trajectories.
